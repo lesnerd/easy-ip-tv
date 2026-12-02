@@ -69,7 +69,7 @@ struct FavoritesView: View {
             .onAppear {
                 favoritesViewModel.loadSavedFavorites()
             }
-            .onReceive(NotificationCenter.default.publisher(for: iCloudSyncManager.didSyncFromCloudNotification)) { _ in
+            .onReceive(NotificationCenter.default.publisher(for: ICloudSyncManager.didSyncFromCloudNotification)) { _ in
                 continueWatchingRefreshId = UUID()
             }
             .safeAreaInset(edge: .bottom) {

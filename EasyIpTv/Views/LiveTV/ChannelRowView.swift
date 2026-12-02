@@ -109,7 +109,7 @@ struct ChannelRowView: View {
                 .foregroundColor(AppTheme.onSurfaceVariant(scheme))
         }
         if let next {
-            Text("Next: \(next.title) · \(next.timeRange)")
+            Text("Next: \(next.title) Â· \(next.timeRange)")
                 .font(AppTypography.caption)
                 .foregroundColor(AppTheme.onSurfaceVariant(scheme))
                 .lineLimit(2)

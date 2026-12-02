@@ -338,7 +338,7 @@ class StorageService: ObservableObject {
             defaults.synchronize()
         }
         
-        iCloudSyncManager.shared.pushWatchProgress(allProgress)
+        ICloudSyncManager.shared.pushWatchProgress(allProgress)
     }
     
     /// Gets watch progress for a content item
@@ -680,7 +680,7 @@ class StorageService: ObservableObject {
             defaults.synchronize()
         }
         
-        iCloudSyncManager.shared.pushContinueWatching(items)
+        ICloudSyncManager.shared.pushContinueWatching(items)
     }
     
     /// Gets continue watching items
@@ -702,13 +702,13 @@ class StorageService: ObservableObject {
             defaults.synchronize()
         }
         
-        iCloudSyncManager.shared.pushContinueWatching(items)
+        ICloudSyncManager.shared.pushContinueWatching(items)
     }
     
     // MARK: - iCloud Merge
     
     /// Merges data received from iCloud into local storage.
-    /// Called by iCloudSyncManager — does NOT re-trigger a push to avoid loops.
+    /// Called by ICloudSyncManager — does NOT re-trigger a push to avoid loops.
     func mergeFromCloud(watchProgress cloudProgress: [String: Double],
                         continueWatching cloudItems: [ContinueWatchingItem]) {
         // Merge watch progress: keep whichever is further ahead

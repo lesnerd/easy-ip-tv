@@ -59,7 +59,7 @@ struct ShowsView: View {
             .onChange(of: searchText) { _, newValue in
                 showSearchResults = !newValue.isEmpty
             }
-            .onReceive(NotificationCenter.default.publisher(for: iCloudSyncManager.didSyncFromCloudNotification)) { _ in
+            .onReceive(NotificationCenter.default.publisher(for: ICloudSyncManager.didSyncFromCloudNotification)) { _ in
                 continueWatchingRefreshId = UUID()
             }
             .safeAreaInset(edge: .bottom) {

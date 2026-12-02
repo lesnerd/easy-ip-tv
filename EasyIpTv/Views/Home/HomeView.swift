@@ -158,7 +158,7 @@ struct HomeView: View {
         .onChange(of: playingChannel) { _, value in
             if value == nil { reloadContinueWatching() }
         }
-        .onReceive(NotificationCenter.default.publisher(for: iCloudSyncManager.didSyncFromCloudNotification)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: ICloudSyncManager.didSyncFromCloudNotification)) { _ in
             reloadContinueWatching()
         }
         #if os(macOS)
