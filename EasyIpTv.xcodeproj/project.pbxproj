@@ -506,6 +506,14 @@
 				en,
 				Base,
 				he,
+				hu,
+				es,
+				pt,
+				fr,
+				de,
+				ru,
+				ar,
+				hi,
 			);
 			mainGroup = A10005001111111100000001;
 			packageReferences = (

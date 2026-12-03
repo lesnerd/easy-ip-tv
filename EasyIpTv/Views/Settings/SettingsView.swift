@@ -13,6 +13,7 @@ struct SettingsView: View {
     @State private var showUpgrade = false
     @State private var playlistURL = ""
     @State private var selectedQuality: StreamService.StreamQuality = StreamService.shared.streamQuality
+    @State private var isLanguageListExpanded = false
     
     var body: some View {
         NavigationStack {
@@ -21,6 +22,7 @@ struct SettingsView: View {
                 Section {} header: {
                     Text(L10n.Navigation.settings)
                         .font(AppTypography.screenTitle)
+                        .foregroundStyle(.white)
                 }
                 #endif
                 
@@ -74,16 +76,43 @@ struct SettingsView: View {
                 
                 // Language Section
                 Section {
-                    ForEach(AppLanguage.allCases) { language in
-                        LanguageRow(
-                            language: language,
-                            isSelected: localizationManager.currentLanguage == language
-                        ) {
-                            localizationManager.setLanguage(language)
+                    #if os(tvOS)
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            isLanguageListExpanded.toggle()
+                        }
+                    } label: {
+                        HStack {
+                            selectedLanguageLabel
+                            Spacer()
+                            Image(systemName: isLanguageListExpanded ? "chevron.up" : "chevron.down")
+                                .foregroundStyle(.secondary)
                         }
                     }
+                    .buttonStyle(.plain)
+                    if isLanguageListExpanded {
+                        ForEach(AppLanguage.allCases) { language in
+                            LanguageRow(
+                                language: language,
+                                isSelected: localizationManager.currentLanguage == language
+                            ) {
+                                localizationManager.setLanguage(language)
+                            }
+                        }
+                    }
+                    #else
+                    DisclosureGroup(isExpanded: $isLanguageListExpanded) {
+                        ForEach(AppLanguage.allCases) { language in
+                            LanguageRow(language: language, isSelected: localizationManager.currentLanguage == language) {
+                                localizationManager.setLanguage(language)
+                            }
+                        }
+                    } label: {
+                        selectedLanguageLabel
+                    }
+                    #endif
                 } header: {
-                    Label(L10n.Settings.language, systemImage: "globe")
+                    settingsHeader(L10n.Settings.language, icon: "globe")
                 }
                 
                 // Content Priority Section (Premium)
@@ -131,7 +160,7 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Label("Content Priority", systemImage: "arrow.up.arrow.down")
+                    settingsHeader("Content Priority", icon: "arrow.up.arrow.down")
                 }
                 
                 // Playlists Section
@@ -159,7 +188,7 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Label(L10n.Settings.playlists, systemImage: "list.bullet")
+                    settingsHeader(L10n.Settings.playlists, icon: "list.bullet")
                 }
                 
                 // Stream Quality Section
@@ -179,7 +208,7 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Label(L10n.Settings.quality, systemImage: "slider.horizontal.3")
+                    settingsHeader(L10n.Settings.quality, icon: "slider.horizontal.3")
                 }
                 
                 // Subtitle Language Section (Premium)
@@ -217,7 +246,7 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Label(L10n.Settings.subtitleLanguage, systemImage: "captions.bubble")
+                    settingsHeader(L10n.Settings.subtitleLanguage, icon: "captions.bubble")
                 }
                 
                 // Download Retention Section
@@ -245,7 +274,7 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Label("Download Retention", systemImage: "clock.arrow.circlepath")
+                    settingsHeader("Download Retention", icon: "clock.arrow.circlepath")
                 }
                 
                 // About Section
@@ -266,7 +295,7 @@ struct SettingsView: View {
                     }
                     #endif
                 } header: {
-                    Label(L10n.Settings.about, systemImage: "info.circle")
+                    settingsHeader(L10n.Settings.about, icon: "info.circle")
                 }
                 
                 // Data Section
@@ -291,7 +320,7 @@ struct SettingsView: View {
                         )
                     }
                 } header: {
-                    Label("Debug", systemImage: "hammer")
+                    settingsHeader("Debug", icon: "hammer")
                 }
                 #endif
             }
@@ -330,7 +359,25 @@ struct SettingsView: View {
             Text(L10n.Settings.clearDataConfirmation)
         }
     }
+
+    private var selectedLanguageLabel: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(localizationManager.currentLanguage.nativeName).font(.body)
+                Text(localizationManager.currentLanguage.englishName).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint)
+        }
+    }
     
+    private func settingsHeader(_ title: String, icon: String) -> some View {
+        Label(title, systemImage: icon)
+            #if os(tvOS)
+            .foregroundStyle(.white.opacity(0.85))
+            #endif
+    }
+
     private var platformName: String {
         #if os(macOS)
         return "macOS"
@@ -413,9 +460,9 @@ struct PlaylistRow: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
-                Text(url.lastPathComponent.isEmpty ? "Playlist" : url.lastPathComponent)
+                Text("Playlist")
                     .font(.body)
-                Text(url.absoluteString)
+                Text(url.host ?? "Playlist")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

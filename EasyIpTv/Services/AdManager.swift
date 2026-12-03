@@ -201,7 +201,9 @@ struct BannerAdView: View {
     
     var body: some View {
         if !premiumManager.isPremium {
-            #if canImport(GoogleMobileAds) && os(iOS)
+            #if os(tvOS)
+            EmptyView()
+            #elseif canImport(GoogleMobileAds) && os(iOS)
             AdMobBannerView()
                 .frame(height: 50)
                 .padding(.horizontal)

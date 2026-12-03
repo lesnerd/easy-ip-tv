@@ -19,6 +19,7 @@ struct EasyIpTvApp: App {
             .environmentObject(premiumManager)
             .environmentObject(downloadManager)
             .environment(\.layoutDirection, localizationManager.currentLanguage.isRTL ? .rightToLeft : .leftToRight)
+            .environment(\.locale, localizationManager.currentLanguage.locale)
             .id("root-\(localizationManager.currentLanguage.rawValue)")
     }
     

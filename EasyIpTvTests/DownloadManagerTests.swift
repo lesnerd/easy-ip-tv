@@ -127,7 +127,7 @@ final class DownloadManagerTests: XCTestCase {
             showId: nil
         )
         downloadManager.downloads = [item]
-        downloadManager.activeDownloads = ["active-1": DownloadProgress(fractionCompleted: 0.5, totalBytesWritten: 100, totalBytesExpectedToWrite: 200)]
+        downloadManager.activeDownloads = ["active-1": DownloadProgress(title: "Active", fractionCompleted: 0.5, totalBytesWritten: 100, totalBytesExpectedToWrite: 200)]
 
         XCTAssertEqual(downloadManager.totalDownloadCount, 2)
     }

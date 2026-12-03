@@ -86,12 +86,12 @@ struct ContentCard: View {
                     Text(title)
                         .font(AppTypography.cardTitle)
                         .lineLimit(2)
-                        .foregroundColor(AppTheme.onSurface(scheme))
+                        .foregroundColor(cardTextColor)
                     
                     if let subtitle = subtitle {
                         Text(subtitle)
                             .font(AppTypography.caption)
-                            .foregroundColor(AppTheme.onSurfaceVariant(scheme))
+                            .foregroundColor(cardSubtitleColor)
                             .lineLimit(1)
                     }
                 }
@@ -123,6 +123,22 @@ struct ContentCard: View {
         }
     }
     
+    private var cardTextColor: Color {
+        #if os(tvOS)
+        return isFocused ? .black : AppTheme.onSurface(scheme)
+        #else
+        return AppTheme.onSurface(scheme)
+        #endif
+    }
+
+    private var cardSubtitleColor: Color {
+        #if os(tvOS)
+        return isFocused ? .black.opacity(0.7) : AppTheme.onSurfaceVariant(scheme)
+        #else
+        return AppTheme.onSurfaceVariant(scheme)
+        #endif
+    }
+
     private var cardBorderColor: Color {
         #if os(tvOS)
         return AppTheme.glassBorder(scheme)
