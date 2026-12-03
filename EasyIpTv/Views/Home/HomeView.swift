@@ -10,10 +10,13 @@ struct HomeView: View {
     
     @State private var showAddPlaylist = false
     @State private var selectedMovie: Movie?
+    #if !os(macOS)
+    @State private var pendingMoviePlayback: Movie?
+    @State private var moviePlayback: Movie?
+    #endif
     @State private var selectedShow: Show?
     @State private var playingChannel: Channel?
     @State private var showMoviePlayer = false
-    @State private var showMovieDetail = false
     @State private var showShowDetail = false
     @State private var selectedEpisode: Episode?
     @State private var selectedSeasonNumber: Int?
@@ -152,6 +155,11 @@ struct HomeView: View {
         .onChange(of: showMoviePlayer) { _, isPresented in
             if !isPresented { reloadContinueWatching() }
         }
+        #if !os(macOS)
+        .onChange(of: moviePlayback) { _, movie in
+            if movie == nil { reloadContinueWatching() }
+        }
+        #endif
         .onChange(of: showEpisodePlayer) { _, isPresented in
             if !isPresented { reloadContinueWatching() }
         }
@@ -226,23 +234,24 @@ struct HomeView: View {
             }
         }
         #else
-        .sheet(isPresented: $showMovieDetail) {
-            if let movie = selectedMovie {
-                MovieDetailView(movie: movie) {
-                    showMovieDetail = false
-                    showMoviePlayer = true
-                } onToggleFavorite: {
-                    contentViewModel.toggleFavorite(movie: movie)
-                    favoritesViewModel.toggleFavorite(movie: movie)
-                }
-                .environmentObject(contentViewModel)
+        .sheet(item: $selectedMovie, onDismiss: {
+            if let movie = pendingMoviePlayback {
+                pendingMoviePlayback = nil
+                moviePlayback = movie
             }
+        }) { movie in
+            MovieDetailView(movie: movie) {
+                pendingMoviePlayback = movie
+                selectedMovie = nil
+            } onToggleFavorite: {
+                contentViewModel.toggleFavorite(movie: movie)
+                favoritesViewModel.toggleFavorite(movie: movie)
+            }
+            .environmentObject(contentViewModel)
         }
-        .platformFullScreen(isPresented: $showMoviePlayer) {
-            if let movie = selectedMovie {
-                PlayerView(movie: movie)
-                    .id(movie.id)
-            }
+        .platformFullScreen(item: $moviePlayback) { movie in
+            PlayerView(movie: movie, onClose: { moviePlayback = nil })
+                .id(movie.id)
         }
         .sheet(isPresented: $showShowDetail) {
             if let show = selectedShow {
@@ -294,9 +303,6 @@ struct HomeView: View {
     
     private func openMovieDetail(_ movie: Movie) {
         selectedMovie = movie
-        #if !os(macOS)
-        showMovieDetail = true
-        #endif
     }
     
     private func openShowDetail(_ show: Show) {
@@ -580,10 +586,10 @@ struct HomeView: View {
             if let movie = contentViewModel.movie(withId: item.id) {
                 #if os(macOS)
                 movieToPlay = movie
-                #else
-                selectedMovie = movie
-                #endif
                 showMoviePlayer = true
+                #else
+                moviePlayback = movie
+                #endif
             } else if let streamURL = item.streamURL {
                 let movie = Movie(
                     id: item.id, title: item.title,
@@ -594,10 +600,10 @@ struct HomeView: View {
                 )
                 #if os(macOS)
                 movieToPlay = movie
-                #else
-                selectedMovie = movie
-                #endif
                 showMoviePlayer = true
+                #else
+                moviePlayback = movie
+                #endif
             }
         } else if let episodeId = item.episodeId {
             if let episode = contentViewModel.findEpisode(byId: episodeId) {

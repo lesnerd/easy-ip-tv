@@ -11,6 +11,9 @@ struct DownloadsView: View {
     @State private var playingEpisode: Episode?
     @State private var playingShowContext: Show?
     @State private var playingSeasonNumber: Int?
+    #if os(tvOS)
+    @State private var itemToDelete: DownloadedItem?
+    #endif
     
     private var movieDownloads: [DownloadedItem] {
         downloadManager.downloads.filter { $0.contentType == "movie" }
@@ -30,11 +33,15 @@ struct DownloadsView: View {
     var body: some View {
         NavigationStack {
             Group {
+                #if os(tvOS)
+                tvDownloads
+                #else
                 if downloadManager.downloads.isEmpty && downloadManager.activeDownloads.isEmpty {
                     emptyState
                 } else {
                     downloadsList
                 }
+                #endif
             }
             #if !os(tvOS)
             .navigationTitle(L10n.Navigation.downloads)
@@ -44,6 +51,20 @@ struct DownloadsView: View {
                     .ignoresSafeArea()
             }
         }
+        #if os(tvOS)
+        .alert("Delete Download?", isPresented: Binding(
+            get: { itemToDelete != nil },
+            set: { if !$0 { itemToDelete = nil } }
+        ), presenting: itemToDelete) { item in
+            Button("Delete", role: .destructive) {
+                downloadManager.deleteDownload(id: item.id)
+                itemToDelete = nil
+            }
+            Button("Cancel", role: .cancel) { itemToDelete = nil }
+        } message: { item in
+            Text(item.title)
+        }
+        #endif
         .sheet(isPresented: $showUpgrade) {
             UpgradePromptView()
                 .environmentObject(premiumManager)
@@ -64,6 +85,93 @@ struct DownloadsView: View {
             .environmentObject(contentViewModel)
         }
     }
+
+    #if os(tvOS)
+    private var tvDownloads: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 36) {
+                Text(L10n.Navigation.downloads)
+                    .font(.largeTitle.bold())
+
+                if downloadManager.downloads.isEmpty && downloadManager.activeDownloads.isEmpty {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Image(systemName: "arrow.down.circle")
+                            .font(.system(size: 64))
+                            .foregroundStyle(AppTheme.primary)
+                        Text("No Downloads")
+                            .font(.title2.bold())
+                        Text("Movies and episodes you download will appear here for offline viewing.")
+                            .font(.body)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: 850, alignment: .leading)
+                    .padding(.top, 45)
+                } else {
+                    if !downloadManager.activeDownloads.isEmpty {
+                        tvSectionTitle("Downloading")
+                        ForEach(downloadManager.activeDownloads.keys.sorted(), id: \.self) { id in
+                            if let progress = downloadManager.activeDownloads[id] {
+                                activeDownloadRow(id: id, progress: progress)
+                            }
+                        }
+                    }
+                    if !movieDownloads.isEmpty {
+                        tvSectionTitle("Movies")
+                        ForEach(movieDownloads) { tvDownloadRow($0) }
+                    }
+                    ForEach(episodesByShow, id: \.showTitle) { group in
+                        tvSectionTitle(group.showTitle)
+                        ForEach(group.episodes) { tvDownloadRow($0) }
+                    }
+                    HStack(spacing: 50) {
+                        Label("\(downloadManager.downloads.count) items", systemImage: "arrow.down.circle")
+                        Label(formatBytes(totalStorageUsed), systemImage: "internaldrive")
+                    }
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 12)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 80)
+            .padding(.vertical, 45)
+        }
+    }
+
+    private func tvSectionTitle(_ title: String) -> some View {
+        Text(title).font(.title2.bold()).padding(.top, 8)
+    }
+
+    private func tvDownloadRow(_ item: DownloadedItem) -> some View {
+        HStack(spacing: 30) {
+            Button { playItem(item) } label: {
+                HStack(spacing: 24) {
+                    CachedAsyncImage(url: item.posterURL) { image in
+                        image.resizable().aspectRatio(contentMode: .fill)
+                    } placeholder: {
+                        Rectangle().fill(AppTheme.surfaceContainerHigh(scheme))
+                            .overlay { Image(systemName: item.contentType == "movie" ? "film" : "tv") }
+                    }
+                    .frame(width: 160, height: 90)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(displayTitle(for: item)).font(.title3.bold()).lineLimit(2)
+                        Text("\(formatBytes(item.fileSize)) · \(item.downloadDate.formatted(date: .abbreviated, time: .omitted))")
+                            .font(.callout).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 20)
+                    Image(systemName: "play.circle.fill").font(.title2)
+                }
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Button { itemToDelete = item } label: {
+                Label("Delete", systemImage: "trash")
+            }
+        }
+    }
+    #endif
     
     private var emptyState: some View {
         EmptyStateView(
@@ -126,7 +234,7 @@ struct DownloadsView: View {
                 .foregroundStyle(.blue)
             
             VStack(alignment: .leading, spacing: 6) {
-                Text(id)
+                Text(progress.title)
                     .font(.callout)
                     .lineLimit(1)
                 
@@ -151,10 +259,16 @@ struct DownloadsView: View {
             Button {
                 downloadManager.cancelDownload(id: id)
             } label: {
+                #if os(tvOS)
+                Label("Cancel", systemImage: "xmark.circle")
+                #else
                 Image(systemName: "xmark.circle.fill")
                     .foregroundStyle(.secondary)
+                #endif
             }
+            #if !os(tvOS)
             .buttonStyle(.plain)
+            #endif
         }
         .padding(.vertical, 4)
     }

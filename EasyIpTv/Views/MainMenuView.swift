@@ -10,6 +10,9 @@ struct MainMenuView: View {
     @State private var selectedTab: Tab = .home
     @State private var showMoreSheet = false
     @State private var showSearch = false
+    #if os(tvOS)
+    @FocusState private var focusedTab: Tab?
+    #endif
     
     enum Tab: String, CaseIterable, Identifiable {
         case home
@@ -241,15 +244,35 @@ struct MainMenuView: View {
     
     #if os(tvOS)
     private var tvOSNavigation: some View {
-        TabView(selection: $selectedTab) {
-            ForEach(Tab.allCases) { tab in
-                tabContent(for: tab)
-                    .tabItem {
+        VStack(spacing: 0) {
+            HStack(spacing: 24) {
+                ForEach(Tab.allCases) { tab in
+                    Button { selectedTab = tab } label: {
                         Label(tab.title, systemImage: tab.icon)
+                            .font(.system(size: 22, weight: .semibold))
+                            .lineLimit(1)
+                            .padding(.horizontal, 18)
+                            .padding(.vertical, 12)
+                            .background {
+                                Capsule().fill(Color.white.opacity(selectedTab == tab && focusedTab != tab ? 0.15 : 0))
+                            }
+                            .foregroundColor(focusedTab == tab ? .black : .white)
                     }
-                    .tag(tab)
+                    .buttonStyle(.plain)
+                    .focusEffectDisabled()
+                    .focused($focusedTab, equals: tab)
+                }
             }
+            .padding(.horizontal, 50)
+            .padding(.top, 25)
+            .padding(.bottom, 16)
+            .onChange(of: focusedTab) { _, tab in
+                if let tab { selectedTab = tab }
+            }
+            tabContent(for: selectedTab)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .background(AppTheme.background(scheme).ignoresSafeArea())
     }
     #endif
     
@@ -291,11 +314,11 @@ struct EmptyStateView: View {
                 .font(.system(size: PlatformMetrics.usesFocusScaling ? 80 : 50))
                 .foregroundColor(AppTheme.onSurfaceVariant(scheme).opacity(0.5))
             
-            Text(title)
+            Text(NSLocalizedString(title, bundle: LocalizationManager.currentBundle, comment: ""))
                 .font(AppTypography.sectionTitle)
                 .foregroundColor(AppTheme.onSurface(scheme))
             
-            Text(message)
+            Text(NSLocalizedString(message, bundle: LocalizationManager.currentBundle, comment: ""))
                 .font(AppTypography.body)
                 .foregroundColor(AppTheme.onSurfaceVariant(scheme))
                 .multilineTextAlignment(.center)

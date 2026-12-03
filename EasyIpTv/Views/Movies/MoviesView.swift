@@ -22,6 +22,14 @@ struct MoviesView: View {
             $0.title.localizedCaseInsensitiveContains(searchText)
         }
     }
+
+    private var showingInlineSearchResults: Bool {
+        #if os(tvOS)
+        return false
+        #else
+        return showSearchResults && !searchText.isEmpty
+        #endif
+    }
     
     var body: some View {
         NavigationStack {
@@ -34,7 +42,7 @@ struct MoviesView: View {
                         LoadingView()
                     } else if !contentViewModel.hasContent {
                         noContentView
-                    } else if showSearchResults && !searchText.isEmpty {
+                    } else if showingInlineSearchResults {
                         movieSearchResultsView
                     } else if let category = selectedCategory {
                         categoryDetailView(category: category)
@@ -46,7 +54,9 @@ struct MoviesView: View {
             #if !os(tvOS)
             .navigationTitle(L10n.Navigation.movies)
             #endif
+            #if !os(tvOS)
             .searchable(text: $searchText, prompt: L10n.Actions.search)
+            #endif
             .onChange(of: searchText) { _, newValue in
                 showSearchResults = !newValue.isEmpty
             }
@@ -103,6 +113,7 @@ struct MoviesView: View {
     private var movieSearchResultsView: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
+                #if !os(tvOS)
                 Button {
                     searchText = ""
                     showSearchResults = false
@@ -117,7 +128,9 @@ struct MoviesView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal)
+                #endif
                 
+                if !searchText.isEmpty {
                 CategoryHeader(
                     title: "\(L10n.Actions.search): \"\(searchText)\"",
                     icon: "magnifyingglass",
@@ -139,6 +152,7 @@ struct MoviesView: View {
                         }
                     }
                 }
+                }
             }
             .padding(.vertical, PlatformMetrics.contentPadding)
         }
@@ -149,6 +163,16 @@ struct MoviesView: View {
     private var categoryListView: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: PlatformMetrics.sectionSpacing) {
+                #if os(tvOS)
+                NavigationLink {
+                    movieSearchResultsView
+                        .searchable(text: $searchText, prompt: L10n.Actions.search)
+                        .onDisappear { searchText = "" }
+                } label: {
+                    Label(L10n.Actions.search, systemImage: "magnifyingglass")
+                }
+                .padding(.horizontal, PlatformMetrics.contentPadding)
+                #endif
                 // Featured Movies row
                 if !contentViewModel.featuredMovies.isEmpty {
                     CategoryRow(

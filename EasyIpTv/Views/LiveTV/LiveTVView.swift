@@ -94,7 +94,7 @@ struct LiveTVView: View {
                         noContentView
                     } else if let category = selectedCategory {
                         categoryDetailView(category: category)
-                    } else if showSearchResults && !searchText.isEmpty {
+                    } else if showingInlineSearchResults {
                         searchResultsView
                     } else {
                         categoryListView
@@ -104,7 +104,9 @@ struct LiveTVView: View {
             #if !os(tvOS)
             .navigationTitle(L10n.Navigation.liveTV)
             #endif
+            #if !os(tvOS)
             .searchable(text: $searchText, prompt: L10n.Actions.search)
+            #endif
             .onChange(of: searchText) { _, newValue in
                 showSearchResults = !newValue.isEmpty
             }
@@ -216,6 +218,11 @@ struct LiveTVView: View {
                 
                 ForEach(filterModes, id: \.id) { mode in
                     #if os(tvOS)
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            filterMode = mode
+                        }
+                    } label: {
                     Text(mode.title)
                         .font(.system(size: 20, weight: .medium))
                         .padding(.horizontal, 24)
@@ -240,6 +247,9 @@ struct LiveTVView: View {
                                     lineWidth: 0.5
                                 )
                         )
+                    }
+                    .buttonStyle(FilterPillButtonStyle())
+                    .focusEffectDisabled()
                     #else
                     Button {
                         withAnimation(.easeInOut(duration: 0.2)) {
@@ -318,10 +328,19 @@ struct LiveTVView: View {
     }
     
     // MARK: - Search Results View
+
+    private var showingInlineSearchResults: Bool {
+        #if os(tvOS)
+        return false
+        #else
+        return showSearchResults && !searchText.isEmpty
+        #endif
+    }
     
     private var searchResultsView: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
+                #if !os(tvOS)
                 Button {
                     searchText = ""
                     showSearchResults = false
@@ -336,7 +355,9 @@ struct LiveTVView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal)
+                #endif
                 
+                if !searchText.isEmpty {
                 CategoryHeader(
                     title: "\(L10n.Actions.search): \"\(searchText)\"",
                     icon: "magnifyingglass",
@@ -370,6 +391,7 @@ struct LiveTVView: View {
                     }
                     .padding(.horizontal)
                 }
+                }
             }
             .padding(.vertical, PlatformMetrics.contentPadding)
         }
@@ -380,6 +402,16 @@ struct LiveTVView: View {
     private var categoryListView: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: PlatformMetrics.sectionSpacing) {
+                #if os(tvOS)
+                NavigationLink {
+                    searchResultsView
+                        .searchable(text: $searchText, prompt: L10n.Actions.search)
+                        .onDisappear { searchText = "" }
+                } label: {
+                    Label(L10n.Actions.search, systemImage: "magnifyingglass")
+                }
+                .padding(.horizontal, 50)
+                #endif
                 filterPills
                     .padding(.top, 4)
                 

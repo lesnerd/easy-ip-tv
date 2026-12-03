@@ -6,6 +6,13 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     case english = "en"
     case hungarian = "hu"
     case hebrew = "he"
+    case spanish = "es"
+    case portuguese = "pt"
+    case french = "fr"
+    case german = "de"
+    case russian = "ru"
+    case arabic = "ar"
+    case hindi = "hi"
     
     var id: String { rawValue }
     
@@ -15,6 +22,13 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         case .english: return "English"
         case .hungarian: return "Magyar"
         case .hebrew: return "עברית"
+        case .spanish: return "Español"
+        case .portuguese: return "Português"
+        case .french: return "Français"
+        case .german: return "Deutsch"
+        case .russian: return "Русский"
+        case .arabic: return "العربية"
+        case .hindi: return "हिन्दी"
         }
     }
     
@@ -24,12 +38,19 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         case .english: return "English"
         case .hungarian: return "Hungarian"
         case .hebrew: return "Hebrew"
+        case .spanish: return "Spanish"
+        case .portuguese: return "Portuguese"
+        case .french: return "French"
+        case .german: return "German"
+        case .russian: return "Russian"
+        case .arabic: return "Arabic"
+        case .hindi: return "Hindi"
         }
     }
     
     /// Whether this language is RTL
     var isRTL: Bool {
-        self == .hebrew
+        self == .hebrew || self == .arabic
     }
     
     /// Locale for the language

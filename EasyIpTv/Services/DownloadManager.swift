@@ -85,6 +85,7 @@ struct DownloadedItem: Codable, Identifiable {
 }
 
 struct DownloadProgress {
+    var title: String
     var fractionCompleted: Double
     var totalBytesWritten: Int64
     var totalBytesExpectedToWrite: Int64
@@ -296,6 +297,7 @@ class DownloadManager: NSObject, ObservableObject {
         downloadTasks[request.id] = task
         downloadContentMap[task.taskIdentifier] = request
         activeDownloads[request.id] = DownloadProgress(
+            title: request.title,
             fractionCompleted: 0,
             totalBytesWritten: 0,
             totalBytesExpectedToWrite: 0
@@ -405,6 +407,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
                 ? Double(totalBytesWritten) / Double(totalBytesExpectedToWrite)
                 : 0
             activeDownloads[request.id] = DownloadProgress(
+                title: request.title,
                 fractionCompleted: fraction,
                 totalBytesWritten: totalBytesWritten,
                 totalBytesExpectedToWrite: totalBytesExpectedToWrite

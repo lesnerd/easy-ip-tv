@@ -39,7 +39,7 @@ enum AppTypography {
     
     static var cardTitle: Font {
         #if os(tvOS)
-        return .system(size: 18, weight: .bold)
+        return .system(size: 22, weight: .bold)
         #elseif os(macOS)
         return .system(size: 15, weight: .bold)
         #else
@@ -61,7 +61,7 @@ enum AppTypography {
     
     static var body: Font {
         #if os(tvOS)
-        return .system(size: 18, weight: .regular)
+        return .system(size: 22, weight: .regular)
         #elseif os(macOS)
         return .system(size: 14, weight: .regular)
         #else
@@ -71,7 +71,7 @@ enum AppTypography {
     
     static var bodyMedium: Font {
         #if os(tvOS)
-        return .system(size: 18, weight: .medium)
+        return .system(size: 22, weight: .medium)
         #elseif os(macOS)
         return .system(size: 14, weight: .medium)
         #else
@@ -83,7 +83,7 @@ enum AppTypography {
     
     static var label: Font {
         #if os(tvOS)
-        return .system(size: 14, weight: .semibold)
+        return .system(size: 18, weight: .semibold)
         #elseif os(macOS)
         return .system(size: 12, weight: .semibold)
         #else
@@ -93,7 +93,7 @@ enum AppTypography {
     
     static var caption: Font {
         #if os(tvOS)
-        return .system(size: 13, weight: .medium)
+        return .system(size: 18, weight: .medium)
         #elseif os(macOS)
         return .system(size: 11, weight: .medium)
         #else
@@ -103,7 +103,7 @@ enum AppTypography {
     
     static var micro: Font {
         #if os(tvOS)
-        return .system(size: 11, weight: .bold)
+        return .system(size: 16, weight: .bold)
         #elseif os(macOS)
         return .system(size: 9, weight: .bold)
         #else

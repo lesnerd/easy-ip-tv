@@ -31,6 +31,14 @@ struct ShowsView: View {
             $0.title.localizedCaseInsensitiveContains(searchText)
         }
     }
+
+    private var showingInlineSearchResults: Bool {
+        #if os(tvOS)
+        return false
+        #else
+        return showSearchResults && !searchText.isEmpty
+        #endif
+    }
     
     var body: some View {
         NavigationStack {
@@ -43,7 +51,7 @@ struct ShowsView: View {
                         LoadingView()
                     } else if !contentViewModel.hasContent {
                         noContentView
-                    } else if showSearchResults && !searchText.isEmpty {
+                    } else if showingInlineSearchResults {
                         showSearchResultsView
                     } else if let category = selectedCategory {
                         categoryDetailView(category: category)
@@ -55,7 +63,9 @@ struct ShowsView: View {
             #if !os(tvOS)
             .navigationTitle(L10n.Navigation.shows)
             #endif
+            #if !os(tvOS)
             .searchable(text: $searchText, prompt: L10n.Actions.search)
+            #endif
             .onChange(of: searchText) { _, newValue in
                 showSearchResults = !newValue.isEmpty
             }
@@ -121,6 +131,7 @@ struct ShowsView: View {
     private var showSearchResultsView: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
+                #if !os(tvOS)
                 Button {
                     searchText = ""
                     showSearchResults = false
@@ -135,7 +146,9 @@ struct ShowsView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal)
+                #endif
                 
+                if !searchText.isEmpty {
                 CategoryHeader(
                     title: "\(L10n.Actions.search): \"\(searchText)\"",
                     icon: "magnifyingglass",
@@ -157,6 +170,7 @@ struct ShowsView: View {
                         }
                     }
                 }
+                }
             }
             .padding(.vertical, PlatformMetrics.contentPadding)
         }
@@ -167,6 +181,16 @@ struct ShowsView: View {
     private var categoryListView: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: PlatformMetrics.sectionSpacing) {
+                #if os(tvOS)
+                NavigationLink {
+                    showSearchResultsView
+                        .searchable(text: $searchText, prompt: L10n.Actions.search)
+                        .onDisappear { searchText = "" }
+                } label: {
+                    Label(L10n.Actions.search, systemImage: "magnifyingglass")
+                }
+                .padding(.horizontal, PlatformMetrics.contentPadding)
+                #endif
                 // Continue Watching row
                 if !continueWatchingItems.isEmpty {
                     ContinueWatchingRow(
