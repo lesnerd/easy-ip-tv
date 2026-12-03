@@ -38,7 +38,7 @@ struct EasyIpTvApp: App {
             .task {
                 AdManager.shared.initialize()
                 downloadManager.performCleanup()
-                iCloudSyncManager.shared.startObserving()
+                ICloudSyncManager.shared.startObserving()
                 
                 let deadline = Date().addingTimeInterval(7)
                 
@@ -63,7 +63,7 @@ struct EasyIpTvApp: App {
                 .task {
                     AdManager.shared.initialize()
                     downloadManager.performCleanup()
-                    iCloudSyncManager.shared.startObserving()
+                    ICloudSyncManager.shared.startObserving()
                     
                     await contentViewModel.loadContentIfNeeded()
                     favoritesViewModel.syncFavorites(

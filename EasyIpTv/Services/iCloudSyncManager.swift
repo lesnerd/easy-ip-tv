@@ -3,8 +3,8 @@ import Foundation
 /// Syncs Continue Watching data across devices via iCloud Key-Value Store.
 /// Uses NSUbiquitousKeyValueStore which automatically syncs small amounts
 /// of data across all devices signed into the same iCloud account.
-final class iCloudSyncManager {
-    static let shared = iCloudSyncManager()
+final class ICloudSyncManager {
+    static let shared = ICloudSyncManager()
     
     private let kvStore = NSUbiquitousKeyValueStore.default
     private let encoder = JSONEncoder()
@@ -18,7 +18,7 @@ final class iCloudSyncManager {
         static let continueWatching = "cloud_continue_watching"
     }
     
-    static let didSyncFromCloudNotification = Notification.Name("iCloudSyncManager.didSyncFromCloud")
+    static let didSyncFromCloudNotification = Notification.Name("ICloudSyncManager.didSyncFromCloud")
     
     private init() {}
     
